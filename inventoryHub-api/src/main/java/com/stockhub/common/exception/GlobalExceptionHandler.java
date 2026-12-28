@@ -2,6 +2,7 @@ package com.stockhub.common.exception;
 
 import com.stockhub.common.response.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -42,6 +43,11 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(),
                 details);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "Operation violates data integrity constraints", request);
     }
 
     @ExceptionHandler(Exception.class)
