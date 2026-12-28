@@ -11,7 +11,9 @@ import com.stockhub.modules.products.entity.Product;
 import com.stockhub.modules.products.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,8 +28,19 @@ public class MovementService {
     private final InventoryService inventoryService;
     private final CurrentUserService currentUserService;
 
+    public Page<MovementResponseDTO> findAll(Pageable pageable) {
+        return stockMovementRepository.findAll(withDefaultSort(pageable)).map(movementMapper::toResponseDTO);
+    }
+
     public Page<MovementResponseDTO> findByProduct(Long productId, Pageable pageable) {
-        return stockMovementRepository.findByProductId(productId, pageable).map(movementMapper::toResponseDTO);
+        return stockMovementRepository.findByProductId(productId, withDefaultSort(pageable)).map(movementMapper::toResponseDTO);
+    }
+
+    private Pageable withDefaultSort(Pageable pageable) {
+        if (pageable.getSort().isSorted()) {
+            return pageable;
+        }
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 
     @Transactional

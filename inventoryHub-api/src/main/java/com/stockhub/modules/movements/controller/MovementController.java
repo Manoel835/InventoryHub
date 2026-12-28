@@ -24,6 +24,11 @@ public class MovementController {
 
     private final MovementService movementService;
 
+    @GetMapping
+    public ApiResponse<Page<MovementResponseDTO>> findAll(Pageable pageable) {
+        return ApiResponse.success(movementService.findAll(pageable));
+    }
+
     @GetMapping("/product/{productId}")
     public ApiResponse<Page<MovementResponseDTO>> findByProduct(@PathVariable Long productId, Pageable pageable) {
         return ApiResponse.success(movementService.findByProduct(productId, pageable));
