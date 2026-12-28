@@ -5,9 +5,11 @@ import com.stockhub.modules.auth.dto.AuthResponseDTO;
 import com.stockhub.modules.auth.dto.LoginRequestDTO;
 import com.stockhub.modules.auth.dto.RegisterRequestDTO;
 import com.stockhub.modules.auth.service.AuthService;
+import com.stockhub.modules.users.dto.UserResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,5 +32,10 @@ public class AuthController {
     @PostMapping("/login")
     public ApiResponse<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO request) {
         return ApiResponse.success(authService.login(request));
+    }
+
+    @GetMapping("/me")
+    public ApiResponse<UserResponseDTO> me() {
+        return ApiResponse.success(authService.me());
     }
 }

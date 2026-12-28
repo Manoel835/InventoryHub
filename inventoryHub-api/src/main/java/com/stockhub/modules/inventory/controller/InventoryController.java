@@ -6,6 +6,7 @@ import com.stockhub.modules.inventory.dto.InventoryResponseDTO;
 import com.stockhub.modules.inventory.service.InventoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,6 +39,7 @@ public class InventoryController {
     }
 
     @PatchMapping("/product/{productId}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ApiResponse<InventoryResponseDTO> updateMinQuantity(@PathVariable Long productId,
                                                                  @Valid @RequestBody InventoryRequestDTO request) {
         return ApiResponse.success(inventoryService.updateMinQuantity(productId, request));

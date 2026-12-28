@@ -1,5 +1,6 @@
 package com.stockhub.modules.movements.service;
 
+import com.stockhub.modules.auth.service.CurrentUserService;
 import com.stockhub.modules.inventory.service.InventoryService;
 import com.stockhub.modules.movements.dto.MovementRequestDTO;
 import com.stockhub.modules.movements.dto.MovementResponseDTO;
@@ -8,12 +9,9 @@ import com.stockhub.modules.movements.mapper.MovementMapper;
 import com.stockhub.modules.movements.repository.StockMovementRepository;
 import com.stockhub.modules.products.entity.Product;
 import com.stockhub.modules.products.service.ProductService;
-import com.stockhub.modules.users.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +24,7 @@ public class MovementService {
     private final MovementMapper movementMapper;
     private final ProductService productService;
     private final InventoryService inventoryService;
+    private final CurrentUserService currentUserService;
 
     public Page<MovementResponseDTO> findByProduct(Long productId, Pageable pageable) {
         return stockMovementRepository.findByProductId(productId, pageable).map(movementMapper::toResponseDTO);
@@ -45,17 +44,9 @@ public class MovementService {
                 .type(request.type())
                 .quantity(request.quantity())
                 .reason(request.reason())
-                .createdBy(currentUser())
+                .createdBy(currentUserService.getCurrentUser())
                 .build();
 
         return movementMapper.toResponseDTO(stockMovementRepository.save(movement));
-    }
-
-    private User currentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof User user) {
-            return user;
-        }
-        return null;
     }
 }
