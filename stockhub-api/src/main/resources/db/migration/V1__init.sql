@@ -1,0 +1,2 @@
+-- Initial schema placeholder. Add real tables (users, products, categories,
+-- suppliers, inventory, movements) here as the modules are implemented.
