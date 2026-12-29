@@ -7,6 +7,7 @@ import com.stockhub.modules.categories.dto.CategoryResponseDTO;
 import com.stockhub.modules.categories.entity.Category;
 import com.stockhub.modules.categories.mapper.CategoryMapper;
 import com.stockhub.modules.categories.repository.CategoryRepository;
+import com.stockhub.modules.products.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
+    private final ProductRepository productRepository;
 
     public List<CategoryResponseDTO> findAll() {
         return categoryRepository.findAll().stream().map(categoryMapper::toResponseDTO).toList();
@@ -52,6 +54,9 @@ public class CategoryService {
     public void delete(Long id) {
         if (!categoryRepository.existsById(id)) {
             throw new ResourceNotFoundException("Category not found: " + id);
+        }
+        if (productRepository.existsByCategoryId(id)) {
+            throw new BusinessException("Cannot delete a category with products assigned to it: " + id);
         }
         categoryRepository.deleteById(id);
     }
