@@ -5,6 +5,7 @@ import com.stockhub.common.exception.ResourceNotFoundException;
 import com.stockhub.modules.categories.entity.Category;
 import com.stockhub.modules.categories.service.CategoryService;
 import com.stockhub.modules.inventory.service.InventoryService;
+import com.stockhub.modules.movements.repository.StockMovementRepository;
 import com.stockhub.modules.products.dto.ProductRequestDTO;
 import com.stockhub.modules.products.dto.ProductResponseDTO;
 import com.stockhub.modules.products.entity.Product;
@@ -28,6 +29,7 @@ public class ProductService {
     private final CategoryService categoryService;
     private final SupplierService supplierService;
     private final InventoryService inventoryService;
+    private final StockMovementRepository stockMovementRepository;
 
     public List<ProductResponseDTO> findAll() {
         return productRepository.findAll().stream().map(productMapper::toResponseDTO).toList();
@@ -68,6 +70,10 @@ public class ProductService {
         if (!productRepository.existsById(id)) {
             throw new ResourceNotFoundException("Product not found: " + id);
         }
+        if (stockMovementRepository.existsByProductId(id)) {
+            throw new BusinessException("Cannot delete a product with existing stock movements: " + id);
+        }
+        inventoryService.deleteForProduct(id);
         productRepository.deleteById(id);
     }
 

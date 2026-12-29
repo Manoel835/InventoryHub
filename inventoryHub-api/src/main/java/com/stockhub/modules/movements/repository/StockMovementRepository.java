@@ -12,5 +12,7 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 
     Page<StockMovement> findByProductId(Long productId, Pageable pageable);
 
+    boolean existsByProductId(Long productId);
+
     List<StockMovement> findByCreatedAtBetween(Instant from, Instant to);
 }

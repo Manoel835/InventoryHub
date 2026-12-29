@@ -45,6 +45,11 @@ public class InventoryService {
     }
 
     @Transactional
+    public void deleteForProduct(Long productId) {
+        inventoryRepository.deleteByProductId(productId);
+    }
+
+    @Transactional
     public InventoryResponseDTO updateMinQuantity(Long productId, InventoryRequestDTO request) {
         Inventory inventory = getOrThrow(productId);
         inventory.setMinQuantity(request.minQuantity());
